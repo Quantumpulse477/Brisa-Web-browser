@@ -377,3 +377,13 @@ Repasar antes de pasar una versión de `dev` a `main` y etiquetarla. Marca con [
 - [ ] Una dirección que no existe (`noexiste.lan`) y un servicio apagado: página con título y explicación; «Reintentar» vuelve a intentar la web.
 - [ ] Una pestaña que ya estaba en una página de error, tras cerrar y reabrir Brisa: se ve con texto, no vacía.
 - [ ] Con «Solo HTTPS» en «Siempre», una web de internet solo http: sale la ventana «no tiene conexión segura» y la página de detrás tiene texto.
+
+## 39. Repaso rápido 1.1.8 · Gecko 162.0.20261214154921
+- [ ] Instalar encima de la 1.1.7: se conservan pestañas, marcadores, historial y contraseñas.
+- [ ] uBlock Origin sigue activo (sin anuncios en una web con publicidad).
+- [ ] YouTube: un vídeo se reproduce y se puede poner a pantalla completa.
+- [ ] Google Maps carga, se mueve y pide/usa la ubicación.
+- [ ] Login de un servicio del homelab (p. ej. Proxmox): rellena y entra.
+- [ ] Una descarga termina y se abre desde la lista.
+- [ ] Modo lectura en un artículo de noticias.
+- [ ] Una página de error (p. ej. `noexiste.lan`) sigue mostrando su texto.
