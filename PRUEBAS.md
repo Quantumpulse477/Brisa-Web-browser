@@ -405,6 +405,7 @@ Con el ajuste **apagado** (Compose ha cambiado de versión para todos), en el Pi
 Con el ajuste **encendido** (Ajustes → «Cristal real (experimental)»), en el Pixel:
 - [ ] Al encenderlo y apagarlo, la pantalla se rehace sola: siguen las pestañas (privadas incluidas) y la web no queda en blanco.
 - [ ] La web se ve desenfocada bajo las barras y se mueve con el scroll, sin parpadeos ni zonas en negro.
+- [ ] En tema oscuro el cristal se nota tanto como en claro: el borde de la barra se distingue sobre webs oscuras y los colores pasan por debajo.
 - [ ] Scroll largo en una web pesada: igual de fluido que con el ajuste apagado.
 - [ ] El texto de las barras se lee sobre webs claras, oscuras y con fotos, en tema claro y oscuro.
 - [ ] YouTube: vídeo normal y a pantalla completa; volver de la pantalla completa. Un vídeo con DRM (Netflix, Movistar…).

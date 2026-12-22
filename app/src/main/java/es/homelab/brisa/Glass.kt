@@ -37,10 +37,17 @@ fun Modifier.glass(shape: Shape, dark: Boolean = isSystemInDarkTheme(), tint: Co
             val base = if (dark) Color(0xFF1C1C1E) else Color(0xFFF7F7F9)
             // «clear» y no «regular»: este desenfoca 20 dp, y en una barra de 50 dp queda un color liso, como el cristal de siempre
             GlassStyle.clear.then {
-                shape(shape); backgroundColor(base); tint(base.copy(alpha = if (dark) 0.42f else 0.40f))
+                shape(shape); backgroundColor(base)
                 optics { copy(blurRadius = OpticalSizeValue.Fixed(4.dp)) }
-                // «clear» aclara siempre el fondo: en oscuro se oscurece, para que se lea el texto blanco
-                if (dark) { whitePoint(-0.18f); ambientResponse(0.22f) }
+                if (dark) {
+                    // Las webs oscuras dejan poco que ver: colores más vivos, barra algo más clara que la web y borde de luz
+                    // (el de serie es negro y ahí no se ve). El blanco se baja para que se lea el texto sobre webs claras.
+                    tint(Color(0xFF48484A).copy(alpha = 0.18f)); whitePoint(-0.40f); contrast(0f); chromaMultiplier(1.7f)
+                    ambientResponse(0.40f); specularIntensity(0.75f)
+                    rimHighlight(1f, 1.2.dp, 0.5f)
+                    edgeOutline(Color.White.copy(alpha = 0.22f), 0.7.dp, topAndBottomStrength = 0.6f)
+                    optics { copy(refractionStrength = 1f) }
+                } else tint(base.copy(alpha = 0.40f))
             }
         }
         return this.hazeGlass(HazeInput.Sources(source), style).clip(shape)
