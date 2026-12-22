@@ -387,3 +387,11 @@ Repasar antes de pasar una versión de `dev` a `main` y etiquetarla. Marca con [
 - [ ] Una descarga termina y se abre desde la lista.
 - [ ] Modo lectura en un artículo de noticias.
 - [ ] Una página de error (p. ej. `noexiste.lan`) sigue mostrando su texto.
+
+## 40. Novedades 1.1.9 · inicios de sesión que abren otra app
+- [ ] La web de inicio de sesión que se quedaba colgada: al saltar a la app sale «¿Abrir en otra app?»; «Abrir» lleva a la app y el inicio de sesión termina.
+- [ ] Lo mismo tardando más de 4 segundos desde el último toque (p. ej. esperando un código).
+- [ ] Un inicio de sesión en ventana emergente que salta a su app: también se abre o pregunta.
+- [ ] «Cancelar»: la web no vuelve a preguntar enseguida por su cuenta; al tocar otra vez el enlace, sí.
+- [ ] Con «Preguntar antes de abrir la app» desactivado: tocar un enlace de Telegram o WhatsApp abre la app directamente; si la web lo pide sola pasados unos segundos, pregunta.
+- [ ] Un enlace de YouTube desde otra web y «Seguir en Brisa» funcionan como antes.

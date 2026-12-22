@@ -195,6 +195,29 @@ class PasswordFondoTest {
     }
 }
 
+/** Preguntas para abrir otra app sin un toque reciente. */
+class AppAskLimitTest {
+    @Test fun unaPreguntaALaVez() {
+        val l = AppAskLimit()
+        assertTrue(l.canAsk(0)); l.shown(); assertFalse(l.canAsk(0))
+        l.answered(true, 0); assertTrue(l.canAsk(0))
+    }
+    @Test fun cadaNoAlargaElSilencio() {
+        val l = AppAskLimit()
+        l.shown(); l.answered(false, 0)
+        assertFalse(l.canAsk(9_999)); assertTrue(l.canAsk(10_000))
+        l.shown(); l.answered(false, 10_000)
+        assertFalse(l.canAsk(29_999)); assertTrue(l.canAsk(30_000))
+        repeat(50) { l.answered(false, 0) }
+        assertFalse(l.canAsk(599_999)); assertTrue(l.canAsk(600_000))
+    }
+    @Test fun unToqueLoReinicia() {
+        val l = AppAskLimit()
+        l.shown(); l.answered(false, 0); l.reset()
+        assertTrue(l.canAsk(0))
+    }
+}
+
 /** #16: enlaces de extensiones que se pueden pegar para instalar. */
 class ExtensionLinkTest {
     @Test fun fichaAmo() = assertEquals("https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi",
