@@ -3,7 +3,7 @@
 Historial de versiones de Brisa, de la más reciente a la más antigua. Las descargas están en [Releases](../../releases).
 
 ## 1.2.0 · cristal real en las barras (experimental)
-- **Cristal real**: en Ajustes, «Cristal real (experimental)» hace que la web se desenfoque y se deforme de verdad bajo las barras del móvil. Viene apagado, necesita Android 13 y se aplica al volver a abrir Brisa. Obliga a Gecko a pintar de una forma más lenta, así que puede ir menos fluido y gastar más batería. Las barras de las pestañas privadas siguen casi opacas.
+- **Cristal real**: en Ajustes, «Cristal real (experimental)» hace que la web se desenfoque y se deforme de verdad bajo las barras del móvil. Viene apagado, necesita Android 13 y se aplica al momento. Obliga a Gecko a pintar de una forma más lenta, así que puede ir menos fluido y gastar más batería. Las barras de las pestañas privadas siguen casi opacas.
 - **Interfaz**: Compose 1.12.1 y la librería Haze 2.2.0.
 
 ## 1.1.9 · inicios de sesión que abren otra app

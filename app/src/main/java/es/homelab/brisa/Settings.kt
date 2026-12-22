@@ -35,7 +35,7 @@ object Settings {
 
     /**
      * Cristal real en las barras del móvil (experimental): la web se desenfoca y se deforma por debajo. Obliga a Gecko
-     * a pintar de una forma más lenta. Se lee al crear la pantalla: el cambio vale al volver a abrir Brisa.
+     * a pintar de una forma más lenta. Se lee al crear la pantalla: al cambiarlo hay que rehacerla (SettingsUi).
      */
     var realGlass by mutableStateOf(false)
         private set

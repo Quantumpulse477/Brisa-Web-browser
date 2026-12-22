@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.hazeGlass
 
 /** Lo que hay debajo de las barras cuando el cristal es real (Settings.realGlass); null = cristal de siempre. */
@@ -34,7 +35,13 @@ fun Modifier.glass(shape: Shape, dark: Boolean = isSystemInDarkTheme(), tint: Co
         // El texto de las barras no cambia según la web: el tinte garantiza que se lea sobre fondos claros y oscuros
         val style = androidx.compose.runtime.remember(dark, shape) {
             val base = if (dark) Color(0xFF1C1C1E) else Color(0xFFF7F7F9)
-            GlassStyle.regular.then { shape(shape); backgroundColor(base); tint(base.copy(alpha = if (dark) 0.50f else 0.45f)) }
+            // «clear» y no «regular»: este desenfoca 20 dp, y en una barra de 50 dp queda un color liso, como el cristal de siempre
+            GlassStyle.clear.then {
+                shape(shape); backgroundColor(base); tint(base.copy(alpha = if (dark) 0.42f else 0.40f))
+                optics { copy(blurRadius = OpticalSizeValue.Fixed(4.dp)) }
+                // «clear» aclara siempre el fondo: en oscuro se oscurece, para que se lea el texto blanco
+                if (dark) { whitePoint(-0.18f); ambientResponse(0.22f) }
+            }
         }
         return this.hazeGlass(HazeInput.Sources(source), style).clip(shape)
     }

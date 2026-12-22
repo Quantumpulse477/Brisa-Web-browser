@@ -402,7 +402,8 @@ Con el ajuste **apagado** (Compose ha cambiado de versión para todos), en el Pi
 - [ ] Barras, menú «aA», Ajustes, cuadrícula de pestañas, historial y descargas se ven y responden como antes.
 - [ ] En la tablet no aparece «Cristal real (experimental)».
 
-Con el ajuste **encendido** (Ajustes → «Cristal real (experimental)», cerrar desde Recientes y volver a abrir), en el Pixel:
+Con el ajuste **encendido** (Ajustes → «Cristal real (experimental)»), en el Pixel:
+- [ ] Al encenderlo y apagarlo, la pantalla se rehace sola: siguen las pestañas (privadas incluidas) y la web no queda en blanco.
 - [ ] La web se ve desenfocada bajo las barras y se mueve con el scroll, sin parpadeos ni zonas en negro.
 - [ ] Scroll largo en una web pesada: igual de fluido que con el ajuste apagado.
 - [ ] El texto de las barras se lee sobre webs claras, oscuras y con fotos, en tema claro y oscuro.
@@ -412,4 +413,4 @@ Con el ajuste **encendido** (Ajustes → «Cristal real (experimental)», cerrar
 - [ ] Seleccionar texto, lupa, estirar para recargar y zoom con dos dedos.
 - [ ] Pestaña privada: barra de dirección casi opaca, y bloqueada no deja ver nada de la web.
 - [ ] Batería y temperatura tras 15 minutos de uso, comparadas con el ajuste apagado.
-- [ ] Apagar el ajuste y volver a abrir: todo como antes.
+- [ ] Apagar el ajuste: todo como antes.
