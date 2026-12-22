@@ -21,7 +21,7 @@ import org.mozilla.geckoview.GeckoSession
  * - enlaces web (https://youtube.com/…) que tiene una app que no es un navegador, al tocarlos desde una
  *   web de otro sitio; lo que se escribe en la barra se queda siempre en Brisa;
  * - enlaces que no son web (tg://, whatsapp://, intent://, mailto:, tel:…), que Gecko no sabe abrir.
- * Solo con un toque reciente del usuario: una web no puede lanzar apps por su cuenta.
+ * Una web no puede lanzar apps por su cuenta: sin un toque reciente se pregunta siempre, diga lo que diga el ajuste.
  */
 object ExternalApps {
     /** Esquemas que abre Gecko. El resto va a las apps (salvo los peligrosos). */
@@ -92,12 +92,15 @@ object ExternalApps {
             return askThen(ctx, tab, name, host, stayInBrisa = AllowOrDeny.ALLOW) { start(ctx, i) }
         }
         // No web (tg://, whatsapp://, intent://, mailto:…): Gecko no sabe abrirlos
-        if (!gesture) return GeckoResult.fromValue(AllowOrDeny.DENY)
+        // Sin toque reciente (un inicio de sesión que tarda) no se bloquea en silencio, que dejaba la web esperando:
+        // se pregunta, pero solo desde la pestaña que se ve y sin que la web pueda insistir
+        val now = System.currentTimeMillis()
+        if (!gesture && (tab !== Tab.visible || !tab.appAsk.canAsk(now))) return GeckoResult.fromValue(AllowOrDeny.DENY)
         val (i, fallback) = intentFor(ctx, uri) ?: return GeckoResult.fromValue(AllowOrDeny.DENY)
         val openFallback = { fallback?.let { tab.open(it) } }
         if (!Settings.openApps) { openFallback(); return GeckoResult.fromValue(AllowOrDeny.DENY) }
         val name = label(ctx, i)
-        val result = askThen(ctx, tab, name, null, stayInBrisa = AllowOrDeny.DENY) {
+        val result = askThen(ctx, tab, name, null, stayInBrisa = AllowOrDeny.DENY, force = !gesture) {
             start(ctx, i).also { ok ->
                 if (!ok) {
                     if (fallback != null) openFallback()
@@ -108,30 +111,60 @@ object ExternalApps {
         return result.map { AllowOrDeny.DENY }
     }
 
-    /** Pregunta «¿Abrir en X?» (siempre en privadas) o, si el ajuste lo dice, abre directamente. */
-    private fun askThen(ctx: Context, tab: Tab, app: String?, host: String?, stayInBrisa: AllowOrDeny, open: () -> Boolean): GeckoResult<AllowOrDeny> {
+    /** Pregunta «¿Abrir en X?» (siempre en privadas y con [force]) o, si el ajuste lo dice, abre directamente. */
+    private fun askThen(ctx: Context, tab: Tab, app: String?, host: String?, stayInBrisa: AllowOrDeny, force: Boolean = false, open: () -> Boolean): GeckoResult<AllowOrDeny> {
         // #75: el host siempre de la Activity, aunque la pestaña se creara con otro contexto
         val host2 = (Tab.tabHost as? PromptHost) ?: (ctx as? PromptHost)
-        if ((!Settings.askApps && !tab.private) || host2 == null) {
+        if (force && host2 == null) return GeckoResult.fromValue(stayInBrisa) // sin pantalla donde preguntar, no se abre
+        if ((!force && !Settings.askApps && !tab.private) || host2 == null) {
             return GeckoResult.fromValue(if (open()) AllowOrDeny.DENY else stayInBrisa)
         }
         val r = GeckoResult<AllowOrDeny>()
         var answered = false
-        val answer = { v: AllowOrDeny -> if (!answered) { answered = true; r.complete(v) } }
+        // Los enlaces web (host) no cuentan: al decir que no, la web se abre en Brisa y no hay nada que repetir
+        if (host == null) tab.appAsk.shown()
+        val answer = { v: AllowOrDeny, opened: Boolean ->
+            if (!answered) {
+                answered = true
+                if (host == null) tab.appAsk.answered(opened, System.currentTimeMillis())
+                r.complete(v)
+            }
+        }
+        // Solo si es una web: en una ventana recién abierta, url puede ser el propio enlace a la app (miapp://tubanco.es)
+        val site = if (scheme(tab.url) in setOf("http", "https")) History.hostOf(tab.url) else ""
         host2.show { close ->
-            AlertDialog(onDismissRequest = { close(); answer(stayInBrisa) },
+            AlertDialog(onDismissRequest = { close(); answer(stayInBrisa, false) },
                 icon = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, null) },
                 title = { Text(if (app != null) "¿Abrir en $app?" else "¿Abrir en otra app?") },
                 text = {
                     Text(when {
                         host != null && tab.private -> "Estás en una pestaña privada: la app sabrá que has abierto $host."
                         host != null -> "Este enlace de $host se puede ver en la app."
-                        else -> "La web quiere abrir otra app del móvil."
+                        else -> "${site.ifBlank { "La web" }} quiere abrir otra app del móvil."
                     })
                 },
-                confirmButton = { TextButton({ close(); answer(if (open()) AllowOrDeny.DENY else stayInBrisa) }) { Text("Abrir") } },
-                dismissButton = { TextButton({ close(); answer(stayInBrisa) }) { Text(if (host != null) "Seguir en Brisa" else "Cancelar") } })
+                confirmButton = { TextButton({ close(); val ok = open(); answer(if (ok) AllowOrDeny.DENY else stayInBrisa, ok) }) { Text("Abrir") } },
+                dismissButton = { TextButton({ close(); answer(stayInBrisa, false) }) { Text(if (host != null) "Seguir en Brisa" else "Cancelar") } })
         }
         return r
     }
+}
+
+/**
+ * Freno de «¿Abrir en otra app?» cuando la web lo pide sin un toque: una pregunta a la vez y, si se dice que no,
+ * silencio de 10 s, 20 s, 40 s… (hasta 10 min). Un toque en un enlace o una dirección escrita lo ponen a cero.
+ */
+class AppAskLimit {
+    private var pending = false
+    private var refusals = 0
+    private var silentUntil = 0L
+    fun canAsk(now: Long) = !pending && now >= silentUntil
+    fun shown() { pending = true }
+    fun answered(opened: Boolean, now: Long) {
+        pending = false
+        if (opened) { refusals = 0; silentUntil = 0L; return }
+        silentUntil = now + (10_000L shl refusals.coerceAtMost(6)).coerceAtMost(600_000L)
+        refusals++
+    }
+    fun reset() { refusals = 0; silentUntil = 0L }
 }

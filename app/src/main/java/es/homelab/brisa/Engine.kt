@@ -280,6 +280,8 @@ class Tab(context: Context, val private: Boolean, startUrl: String?, restore: St
     /** Barras encogidas por el scroll. Solo cambia al cambiar de sentido, no en cada evento (#47). */
     var barsHidden by mutableStateOf(false)
     private var lastGesture = 0L
+    /** Freno de las preguntas para abrir otra app sin un toque reciente. */
+    val appAsk = AppAskLimit()
 
     val session: GeckoSession = ((if (!private && openNow) Engine.takeSpare(ctx) else null) ?: GeckoSession(
         GeckoSessionSettings.Builder().usePrivateMode(private).build()
@@ -340,6 +342,7 @@ class Tab(context: Context, val private: Boolean, startUrl: String?, restore: St
                 // Toque del usuario ahora o hace muy poco (las webs suelen redirigir a la app tras el toque)
                 val now = System.currentTimeMillis()
                 if (req.hasUserGesture) lastGesture = now
+                if (req.hasUserGesture || req.isDirectNavigation) appAsk.reset()
                 return ExternalApps.check(ctx, this@Tab, req, gesture = now - lastGesture < 4000)
             }
             // Gecko nos da el permiso de «rastreo» de cada web: sirve para el escudo por web.
@@ -381,7 +384,11 @@ class Tab(context: Context, val private: Boolean, startUrl: String?, restore: St
             override fun onCanGoForward(s: GeckoSession, v: Boolean) { canForward = v }
             // Enlaces target=_blank y window.open: pestaña nueva junto a esta.
             override fun onNewSession(s: GeckoSession, uri: String): GeckoResult<GeckoSession> {
-                val t: Tab = Tab(ctx, private, uri, openNow = false).also { it.opener = this@Tab }
+                val t: Tab = Tab(ctx, private, uri, openNow = false).also {
+                    it.opener = this@Tab
+                    // El toque que abre la ventana vale también en ella (inicios de sesión que saltan a su app)
+                    it.lastGesture = lastGesture
+                }
                 tabHost?.openTab(t)
                 return GeckoResult.fromValue(t.session)
             }

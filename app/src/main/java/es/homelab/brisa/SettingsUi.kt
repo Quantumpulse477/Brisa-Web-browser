@@ -96,7 +96,7 @@ fun SettingsSheet(dismiss: () -> Unit) {
             if (Settings.openApps) Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Preguntar antes de abrir la app")
-                    Text("En las pestañas privadas siempre se pregunta", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Siempre se pregunta en privadas y si la web lo pide sin que toques nada", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(Settings.askApps, { Settings.changeAskApps(ctx, it) })
             }

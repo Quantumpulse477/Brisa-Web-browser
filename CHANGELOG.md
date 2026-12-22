@@ -2,6 +2,11 @@
 
 Historial de versiones de Brisa, de la más reciente a la más antigua. Las descargas están en [Releases](../../releases).
 
+## 1.1.9 · inicios de sesión que abren otra app
+- **Webs que se quedaban esperando**: si una web tardaba más de 4 segundos en saltar a su app tras el último toque, Brisa lo bloqueaba sin avisar. Ahora pregunta «¿Abrir en otra app?», aunque «Preguntar antes de abrir la app» esté desactivado: ninguna web abre apps sin un toque o tu permiso.
+- **Ventanas emergentes de inicio de sesión**: el toque que las abre cuenta también dentro de ellas.
+- **Sin insistencia**: si dices que no, la web no puede volver a preguntar por su cuenta durante un rato, cada vez más largo.
+
 ## 1.1.8 · Gecko 162 (issue #92)
 - **Motor** (#92): GeckoView 162.0.20261214154921, con los últimos parches de seguridad de Mozilla.
 
