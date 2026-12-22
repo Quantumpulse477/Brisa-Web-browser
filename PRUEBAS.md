@@ -395,3 +395,23 @@ Repasar antes de pasar una versión de `dev` a `main` y etiquetarla. Marca con [
 - [ ] «Cancelar»: la web no vuelve a preguntar enseguida por su cuenta; al tocar otra vez el enlace, sí.
 - [ ] Con «Preguntar antes de abrir la app» desactivado: tocar un enlace de Telegram o WhatsApp abre la app directamente; si la web lo pide sola pasados unos segundos, pregunta.
 - [ ] Un enlace de YouTube desde otra web y «Seguir en Brisa» funcionan como antes.
+
+## 41. Novedades 1.2.0 · cristal real (experimental)
+Con el ajuste **apagado** (Compose ha cambiado de versión para todos), en el Pixel y en la tablet:
+- [ ] Instalar encima de la 1.1.9: se conservan pestañas, marcadores, historial y contraseñas.
+- [ ] Barras, menú «aA», Ajustes, cuadrícula de pestañas, historial y descargas se ven y responden como antes.
+- [ ] En la tablet no aparece «Cristal real (experimental)».
+
+Con el ajuste **encendido** (Ajustes → «Cristal real (experimental)»), en el Pixel:
+- [ ] Al encenderlo y apagarlo, la pantalla se rehace sola: siguen las pestañas (privadas incluidas) y la web no queda en blanco.
+- [ ] La web se ve desenfocada bajo las barras y se mueve con el scroll, sin parpadeos ni zonas en negro.
+- [ ] En tema oscuro el cristal se nota tanto como en claro: el borde de la barra se distingue sobre webs oscuras y los colores pasan por debajo.
+- [ ] Scroll largo en una web pesada: igual de fluido que con el ajuste apagado.
+- [ ] El texto de las barras se lee sobre webs claras, oscuras y con fotos, en tema claro y oscuro.
+- [ ] YouTube: vídeo normal y a pantalla completa; volver de la pantalla completa. Un vídeo con DRM (Netflix, Movistar…).
+- [ ] Cambiar de pestaña, abrir la cuadrícula (miniaturas), salir de Brisa y volver, bloquear y desbloquear el móvil: la web no se queda en blanco ni congelada.
+- [ ] Girar el móvil y abrir el teclado en un formulario: la web se recoloca bien.
+- [ ] Seleccionar texto, lupa, estirar para recargar y zoom con dos dedos.
+- [ ] Pestaña privada: barra de dirección casi opaca, y bloqueada no deja ver nada de la web.
+- [ ] Batería y temperatura tras 15 minutos de uso, comparadas con el ajuste apagado.
+- [ ] Apagar el ajuste: todo como antes.

@@ -2,7 +2,9 @@ package es.homelab.brisa
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.SurfaceTexture
 import android.view.MotionEvent
+import android.view.TextureView
 import org.mozilla.geckoview.GeckoView
 import org.mozilla.geckoview.PanZoomController
 
@@ -12,6 +14,22 @@ import org.mozilla.geckoview.PanZoomController
  * scroll propio). Es lo mismo que hace Firefox para Android (SwipeRefreshFeature).
  */
 class PullGeckoView(ctx: Context) : GeckoView(ctx) {
+    /**
+     * Pinta la web en una TextureView, que el resto de la app puede leer: lo necesita el cristal real (Glass.kt).
+     * Solo al crear la vista, antes de darle una sesión, y sin vuelta atrás: al volver a SurfaceView, GeckoView
+     * ya no se entera de los cambios de superficie y se quedaría en blanco.
+     */
+    fun useReadableSurface() {
+        setViewBackend(BACKEND_TEXTURE_VIEW)
+        val tv = (0 until childCount).map { getChildAt(it) }.filterIsInstance<TextureView>().firstOrNull() ?: return
+        val gecko = tv.surfaceTextureListener ?: return
+        // GeckoView vuelve a registrar la superficie en CADA fotograma (y espera al compositor en el hilo principal).
+        // Con saber cuándo se crea, cambia de tamaño o se destruye basta.
+        tv.surfaceTextureListener = object : TextureView.SurfaceTextureListener by gecko {
+            override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {}
+        }
+    }
+
     /** Distancia estirada en píxeles (0 = nada). */
     var onPull: ((Float) -> Unit)? = null
     /** Al soltar, con la distancia final. */

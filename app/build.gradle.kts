@@ -10,8 +10,8 @@ android {
         applicationId = "es.homelab.brisa"
         minSdk = 26
         targetSdk = 35
-        versionCode = 122
-        versionName = "1.1.9"
+        versionCode = 123
+        versionName = "1.2.0"
         // Solo arm64: el Pixel no necesita más y el APK pesa la mitad
         ndk { abiFilters += listOf("arm64-v8a") }
     }
@@ -45,10 +45,13 @@ android {
 dependencies {
     // Motor Gecko (Firefox). Versión exacta: la comprueba cada día .github/workflows/gecko.yml
     implementation("org.mozilla.geckoview:geckoview:162.0.20261214154921")
-    implementation(platform("androidx.compose:compose-bom:2025.09.00"))
+    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.core:core-ktx:1.19.1")
+    // Cristal real de las barras (experimental, Glass.kt). Haze 2.2.0 pide Compose 1.12
+    implementation("dev.chrisbanes.haze:haze:2.2.0")
+    implementation("dev.chrisbanes.haze:haze-glass:2.2.0")
     testImplementation("junit:junit:4.13.2")
 }

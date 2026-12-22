@@ -86,6 +86,17 @@ fun SettingsSheet(dismiss: () -> Unit) {
                 }
                 Switch(Settings.pullRefresh, { Settings.changePullRefresh(ctx, it) })
             }
+            if (Settings.canRealGlass) Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Cristal real (experimental)")
+                    Text("La web se desenfoca bajo las barras. Puede ir menos fluido y gastar más batería. Se aplica al momento", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(Settings.realGlass, {
+                    Settings.changeRealGlass(ctx, it)
+                    // La vista de Gecko solo puede cambiar de modo al crearse: se rehace la pantalla (las pestañas siguen, #74)
+                    (Tab.tabHost as? android.app.Activity)?.recreate()
+                })
+            }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Abrir enlaces en sus apps")
