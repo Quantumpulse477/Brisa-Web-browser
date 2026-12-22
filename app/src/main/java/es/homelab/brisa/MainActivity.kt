@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -412,8 +413,11 @@ fun Browser(tabs: SnapshotStateList<Tab>, current: Int, select: (Int) -> Unit, u
     var showDownloads by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     var collapsed by remember { mutableStateOf(false) }
+    // Cristal real: se decide una vez por pantalla, para que la vista de Gecko y las barras vayan siempre a la par
+    val hazeState = remember { if (Settings.realGlass && Settings.canRealGlass) dev.chrisbanes.haze.HazeState() else null }
     val geckoView = remember {
         PullGeckoView(ctx).apply {
+            if (hazeState != null) useReadableSurface()
             // Autorrelleno de Android (Bitwarden, 1Password, KeePassDX…): Gecko describe los campos de la web a Android
             setAutofillEnabled(true)
             importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_YES
@@ -558,7 +562,7 @@ fun Browser(tabs: SnapshotStateList<Tab>, current: Int, select: (Int) -> Unit, u
                     Box(Modifier.widthIn(max = 640.dp)) { FindBar(tab) }
                 }
             }
-            Box(Modifier.weight(1f)) {
+            Box(Modifier.weight(1f).then(if (hazeState != null) Modifier.hazeSource(hazeState) else Modifier)) {
                 AndroidView({ geckoView }, Modifier.fillMaxSize(), update = { v ->
                     // El contenedor de Compose no debe ocultar la web al autorrelleno de Android
                     (v.parent as? android.view.View)?.importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_YES
@@ -586,7 +590,7 @@ fun Browser(tabs: SnapshotStateList<Tab>, current: Int, select: (Int) -> Unit, u
         }
 
         // Barra inferior estilo Safari (solo móvil; oculta con vídeo a pantalla completa)
-        if (!ui.fullScreen && !wide) Column(
+        if (!ui.fullScreen && !wide) CompositionLocalProvider(LocalGlassSource provides hazeState) { Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                 .navigationBarsPadding().imePadding().padding(horizontal = 12.dp).padding(bottom = 8.dp)
         ) {
@@ -630,7 +634,7 @@ fun Browser(tabs: SnapshotStateList<Tab>, current: Int, select: (Int) -> Unit, u
                     } }
                 }
             }
-        }
+        } }
 
         var showHistory by remember { mutableStateOf(false) }
         var showSettings by remember { mutableStateOf(false) }

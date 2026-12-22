@@ -3,6 +3,7 @@ package es.homelab.brisa
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -12,14 +13,31 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
+
+/** Lo que hay debajo de las barras cuando el cristal es real (Settings.realGlass); null = cristal de siempre. */
+val LocalGlassSource = androidx.compose.runtime.staticCompositionLocalOf<HazeState?> { null }
 
 /**
  * Estilo «cristal líquido»: superficie translúcida con brillo en el borde superior y sombra suave.
  * La página se ve por debajo. (Android no permite desenfocar lo que dibuja Gecko debajo, así que
  * la translucidez está calibrada para que el texto siempre se lea.)
+ * Con [LocalGlassSource], desenfoca y deforma de verdad la web. Las barras privadas siguen casi opacas.
  */
 @Composable
 fun Modifier.glass(shape: Shape, dark: Boolean = isSystemInDarkTheme(), tint: Color? = null): Modifier {
+    val source = LocalGlassSource.current
+    if (source != null && tint == null && shape is RoundedCornerShape) {
+        // El texto de las barras no cambia según la web: el tinte garantiza que se lea sobre fondos claros y oscuros
+        val style = androidx.compose.runtime.remember(dark, shape) {
+            val base = if (dark) Color(0xFF1C1C1E) else Color(0xFFF7F7F9)
+            GlassStyle.regular.then { shape(shape); backgroundColor(base); tint(base.copy(alpha = if (dark) 0.50f else 0.45f)) }
+        }
+        return this.hazeGlass(HazeInput.Sources(source), style).clip(shape)
+    }
     // Colores y degradados se calculan una vez, no en cada recomposición (#47)
     val p = androidx.compose.runtime.remember(dark, tint) {
         val base = tint ?: if (dark) Color(0xFF1C1C1E) else Color(0xFFF7F7F9)

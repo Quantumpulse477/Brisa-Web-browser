@@ -33,6 +33,16 @@ object Settings {
         private set
     fun changePullRefresh(ctx: Context, v: Boolean) { pullRefresh = v; ctx.getSharedPreferences("ajustes", 0).edit().putBoolean("estirar_recargar", v).apply() }
 
+    /**
+     * Cristal real en las barras del móvil (experimental): la web se desenfoca y se deforma por debajo. Obliga a Gecko
+     * a pintar de una forma más lenta. Se lee al crear la pantalla: el cambio vale al volver a abrir Brisa.
+     */
+    var realGlass by mutableStateOf(false)
+        private set
+    /** La deformación necesita Android 13; en tablet las barras no van encima de la web. */
+    val canRealGlass get() = android.os.Build.VERSION.SDK_INT >= 33 && !isTablet
+    fun changeRealGlass(ctx: Context, v: Boolean) { realGlass = v; ctx.getSharedPreferences("ajustes", 0).edit().putBoolean("cristal_real", v).apply() }
+
     /** Abrir enlaces en sus apps (YouTube, WhatsApp, Telegram…) y si se pregunta antes. */
     var openApps by mutableStateOf(true)
         private set
@@ -45,6 +55,7 @@ object Settings {
         val p = ctx.getSharedPreferences("ajustes", 0)
         openApps = p.getBoolean("abrir_apps", true); askApps = p.getBoolean("preguntar_apps", true)
         pullRefresh = p.getBoolean("estirar_recargar", true)
+        realGlass = p.getBoolean("cristal_real", false)
         isTablet = ctx.resources.configuration.smallestScreenWidthDp >= 600
         desktopTablet = p.getBoolean("escritorio_tablet", true)
         search = p.getString("buscador", search)!!; suggest = p.getBoolean("sugerencias", true)

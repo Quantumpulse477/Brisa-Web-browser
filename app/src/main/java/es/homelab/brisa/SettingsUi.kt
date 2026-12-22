@@ -86,6 +86,13 @@ fun SettingsSheet(dismiss: () -> Unit) {
                 }
                 Switch(Settings.pullRefresh, { Settings.changePullRefresh(ctx, it) })
             }
+            if (Settings.canRealGlass) Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Cristal real (experimental)")
+                    Text("La web se desenfoca bajo las barras. Puede ir menos fluido y gastar más batería. Para aplicarlo, cierra Brisa desde Recientes y vuelve a abrirla", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(Settings.realGlass, { Settings.changeRealGlass(ctx, it) })
+            }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Abrir enlaces en sus apps")
