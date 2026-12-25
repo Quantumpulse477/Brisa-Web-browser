@@ -415,3 +415,12 @@ Con el ajuste **encendido** (Ajustes → «Cristal real (experimental)»), en el
 - [ ] Pestaña privada: barra de dirección casi opaca, y bloqueada no deja ver nada de la web.
 - [ ] Batería y temperatura tras 15 minutos de uso, comparadas con el ajuste apagado.
 - [ ] Apagar el ajuste: todo como antes.
+
+## 42. Repaso rápido 1.2.1 · Gecko 162.0.20261218144139
+- [ ] Instalar encima de la 1.2.0: se conservan pestañas, marcadores, historial, contraseñas y ajustes.
+- [ ] uBlock Origin sigue activo (sin anuncios en una web con publicidad).
+- [ ] YouTube: un vídeo se reproduce y se puede poner a pantalla completa, con el cristal real encendido y apagado.
+- [ ] Google Maps carga, se mueve y pide/usa la ubicación.
+- [ ] Login de un servicio del homelab (p. ej. Proxmox): rellena y entra.
+- [ ] Una descarga termina y se abre desde la lista.
+- [ ] Modo lectura en un artículo de noticias.
