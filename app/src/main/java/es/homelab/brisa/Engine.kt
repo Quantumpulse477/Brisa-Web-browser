@@ -276,8 +276,7 @@ class Tab(context: Context, val private: Boolean, startUrl: String?, restore: St
     }
     var reading by mutableStateOf(false)
     private var port: WebExtension.Port? = null
-    /** Desplazamiento acumulado: la barra se encoge al bajar y vuelve al subir. */
-    /** Barras encogidas por el scroll. Solo cambia al cambiar de sentido, no en cada evento (#47). */
+    /** Barra del móvil en pequeño: al bajar o tocar la web. En grande: al subir o tocar la pequeña. No cambia en cada evento de scroll (#47). */
     var barsHidden by mutableStateOf(false)
     private var lastGesture = 0L
     /** Freno de las preguntas para abrir otra app sin un toque reciente. */
@@ -399,7 +398,8 @@ class Tab(context: Context, val private: Boolean, startUrl: String?, restore: St
         scrollDelegate = object : GeckoSession.ScrollDelegate {
             var last = 0
             override fun onScrollChanged(s: GeckoSession, x: Int, y: Int) {
-                val d = if (y < 40) -100 else y - last
+                // Arriba del todo se agranda, pero no por el temblor de un toque: solo si de verdad se ha subido
+                val d = if (y < 40) (if (y < last) -100 else 0) else y - last
                 last = y
                 val hide = when { d > 8 -> true; d < -8 -> false; else -> return }
                 if (hide != barsHidden) barsHidden = hide

@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.SurfaceTexture
 import android.view.MotionEvent
 import android.view.TextureView
+import android.view.ViewConfiguration
 import org.mozilla.geckoview.GeckoView
 import org.mozilla.geckoview.PanZoomController
 
@@ -35,7 +36,12 @@ class PullGeckoView(ctx: Context) : GeckoView(ctx) {
     /** Al soltar, con la distancia final. */
     var onRelease: ((Float) -> Unit)? = null
     var pullEnabled = true
+    /** Toque suelto en la web: ni arrastrar, ni mantener pulsado, ni dos dedos. */
+    var onTap: (() -> Unit)? = null
 
+    private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
+    private var maybeTap = false
+    private var startX = 0f
     private var startY = 0f
     private var canPull = false
     private var pulling = false
@@ -60,7 +66,7 @@ class PullGeckoView(ctx: Context) : GeckoView(ctx) {
     override fun onTouchEvent(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                startY = ev.y; canPull = false; pulling = false; touching = true
+                startX = ev.x; startY = ev.y; maybeTap = true; canPull = false; pulling = false; touching = true
                 if (pullEnabled) {
                     // Este método ya entrega el toque a Gecko y además dice qué ha hecho con él
                     onTouchEventForDetailResult(ev).accept { d ->
@@ -72,13 +78,20 @@ class PullGeckoView(ctx: Context) : GeckoView(ctx) {
                     return true
                 }
             }
-            MotionEvent.ACTION_MOVE -> if (canPull) {
-                val dy = ev.y - startY
-                if (dy > 0) { pulling = true; onPull?.invoke(dy) }
-                else if (pulling) { pulling = false; onPull?.invoke(0f) }
+            MotionEvent.ACTION_POINTER_DOWN -> maybeTap = false
+            MotionEvent.ACTION_MOVE -> {
+                if (Math.hypot((ev.x - startX).toDouble(), (ev.y - startY).toDouble()) > slop) maybeTap = false
+                if (canPull) {
+                    val dy = ev.y - startY
+                    if (dy > 0) { pulling = true; onPull?.invoke(dy) }
+                    else if (pulling) { pulling = false; onPull?.invoke(0f) }
+                }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 touching = false
+                if (maybeTap && ev.actionMasked == MotionEvent.ACTION_UP &&
+                    ev.eventTime - ev.downTime < ViewConfiguration.getLongPressTimeout()) onTap?.invoke()
+                maybeTap = false
                 if (pulling) {
                     pulling = false
                     onRelease?.invoke(if (ev.actionMasked == MotionEvent.ACTION_UP) ev.y - startY else 0f)
