@@ -412,7 +412,6 @@ fun Browser(tabs: SnapshotStateList<Tab>, current: Int, select: (Int) -> Unit, u
     var showMenu by remember { mutableStateOf(false) }
     var showDownloads by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
-    var collapsed by remember { mutableStateOf(false) }
     // Cristal real: se decide una vez por pantalla, para que la vista de Gecko y las barras vayan siempre a la par
     val hazeState = remember { if (Settings.realGlass && Settings.canRealGlass) dev.chrisbanes.haze.HazeState() else null }
     val geckoView = remember {
@@ -452,6 +451,7 @@ fun Browser(tabs: SnapshotStateList<Tab>, current: Int, select: (Int) -> Unit, u
     SideEffect {
         geckoView.pullEnabled = Settings.pullRefresh && !tab.isHome && !ui.fullScreen
         geckoView.onPull = { pull = it }
+        geckoView.onTap = { if (!tab.isHome) tab.barsHidden = true }
         geckoView.onRelease = { d ->
             pull = 0f
             if (d >= threshold && !tab.isHome) { refreshing = true; tab.session.reload() }
@@ -470,7 +470,7 @@ fun Browser(tabs: SnapshotStateList<Tab>, current: Int, select: (Int) -> Unit, u
         // #58: miniatura de la pestaña que se deja, antes de quitarle la vista
         attached[0]?.let { if (it !== tab) capture(it) }
         tab.awaitOpen() // antes de dársela a la vista: si no, GeckoView abriría la sesión con otro motor
-        geckoView.releaseSession(); geckoView.setSession(tab.session); collapsed = false
+        geckoView.releaseSession(); geckoView.setSession(tab.session); tab.barsHidden = false
         attached[0] = tab
         Tab.visible = tab; ui.context = null
         if (!(tab.private && ui.privateLocked)) { tab.active(true); tab.wake() }
@@ -478,9 +478,6 @@ fun Browser(tabs: SnapshotStateList<Tab>, current: Int, select: (Int) -> Unit, u
         tabs.forEach { if (it !== tab) { it.active(false); if (it.session.isOpen) it.session.setFocused(false) } }
         // #67: la visible, también enfocada para Gecko (las extensiones abren su ventanita en la pestaña con foco)
         if (tab.session.isOpen) tab.session.setFocused(true)
-    }
-    LaunchedEffect(tab) {
-        androidx.compose.runtime.snapshotFlow { tab.barsHidden }.collect { collapsed = it }
     }
 
     // Pestaña privada bloqueada: ni se ve el dominio, ni se navega, ni suena, hasta la huella/PIN
@@ -595,10 +592,10 @@ fun Browser(tabs: SnapshotStateList<Tab>, current: Int, select: (Int) -> Unit, u
                 .navigationBarsPadding().imePadding().padding(horizontal = 12.dp).padding(bottom = 8.dp)
         ) {
             if (locked) LockedBar(tabs.size, onUnlock = { ui.unlockPrivate(ctx) }, onTabs = { showTabs = true })
-            else AnimatedContent(collapsed && !editing && !tab.isHome && tab.findText == null, label = "bar") { small ->
+            else AnimatedContent(tab.barsHidden && !editing && !tab.isHome && tab.findText == null, label = "bar") { small ->
                 if (small) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Row(Modifier.glass(RoundedCornerShape(50), tint = if (tab.private) PrivateGlass else null)
-                        .clickable { collapsed = false }.padding(horizontal = 18.dp, vertical = 8.dp),
+                        .clickable { tab.barsHidden = false }.padding(horizontal = 18.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         SecurityIcon(tab, 12.dp, glassContentDim(tab.private))
                         Text(tab.host, fontSize = 13.sp, color = glassContent(tab.private), modifier = Modifier.padding(start = 4.dp))

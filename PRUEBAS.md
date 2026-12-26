@@ -424,3 +424,14 @@ Con el ajuste **encendido** (Ajustes → «Cristal real (experimental)»), en el
 - [ ] Login de un servicio del homelab (p. ej. Proxmox): rellena y entra.
 - [ ] Una descarga termina y se abre desde la lista.
 - [ ] Modo lectura en un artículo de noticias.
+
+## 43. Novedades 1.2.2 · la barra se encoge al tocar la web
+- [ ] Con una web recién abierta y sin hacer scroll, tocarla: la barra pasa a la pastilla pequeña.
+- [ ] Tocar la pastilla: vuelve la barra grande. Seguir bajando: se encoge otra vez.
+- [ ] Subir por la página, hasta arriba del todo: vuelve la barra grande.
+- [ ] Mantener pulsado un enlace, zoom con dos dedos y arrastrar un mapa o un carrusel: no la encogen por sí solos.
+- [ ] Enlaces, botones y campos de texto responden igual que antes al tocarlos; con el teclado abierto se ve la pastilla.
+- [ ] Estirar para recargar sigue funcionando.
+- [ ] Escribiendo en la barra, tocar la web: se cierra el teclado y queda la pastilla.
+- [ ] Cambiar de pestaña: la barra sale en grande. En el inicio, siempre grande.
+- [ ] Tablet: la barra de arriba no cambia.
