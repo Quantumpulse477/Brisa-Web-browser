@@ -435,3 +435,10 @@ Con el ajuste **encendido** (Ajustes → «Cristal real (experimental)»), en el
 - [ ] Escribiendo en la barra, tocar la web: se cierra el teclado y queda la pastilla.
 - [ ] Cambiar de pestaña: la barra sale en grande. En el inicio, siempre grande.
 - [ ] Tablet: la barra de arriba no cambia.
+
+## 44. Novedades 1.2.3 · enlaces de otras apps
+- [ ] Nextcloud: iniciar sesión desde la app. En Recientes, Brisa y Nextcloud salen por separado; al volver a Nextcloud tras «Conectado», entra.
+- [ ] Lo mismo con Brisa ya abierta con varias pestañas, y con «Borrar datos al salir» activado: no se pierde nada de lo abierto.
+- [ ] Un enlace desde otra app con Brisa cerrada y con Brisa abierta: se abre una sola vez y «Atrás» vuelve a esa app.
+- [ ] Brisa sigue siendo el navegador predeterminado tras actualizar.
+- [ ] Tocar una notificación de una web y la de una descarga: abren Brisa.

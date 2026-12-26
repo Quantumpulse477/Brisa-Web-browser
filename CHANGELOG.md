@@ -2,6 +2,9 @@
 
 Historial de versiones de Brisa, de la más reciente a la más antigua. Las descargas están en [Releases](../../releases).
 
+## 1.2.3 · iniciar sesión desde otras apps (Nextcloud)
+- **Arreglado**: cuando otra app abría Brisa para iniciar sesión, como Nextcloud, Brisa se quedaba dentro de esa app: no se podía volver a ella y cerrar una cerraba las dos. Ahora los enlaces de otras apps se abren siempre en Brisa, por separado.
+
 ## 1.2.2 · la barra se encoge al tocar la web
 - **Barra de direcciones**: en el móvil, tocar la web la deja en pequeño, sin esperar a hacer scroll. Vuelve a su tamaño al subir o al tocarla.
 - **Arreglado**: si la agrandabas tocándola y seguías bajando, ya no se encogía hasta subir un poco.

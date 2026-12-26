@@ -64,7 +64,7 @@ La mayoría de navegadores de Android usan Chromium. Brisa usa **Gecko** (GeckoV
 
 ## Novedades
 
-**1.2.2**: en el móvil, la barra de direcciones se encoge al tocar la web, sin esperar a hacer scroll.
+**1.2.3**: iniciar sesión desde otras apps (Nextcloud) ya no deja Brisa metida dentro de ellas.
 
 El historial completo está en [CHANGELOG.md](CHANGELOG.md).
 
